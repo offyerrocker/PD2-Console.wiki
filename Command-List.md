@@ -12,6 +12,56 @@ ARGUMENT1: [datatype]
 [same for other arguments...]
 (Description of command)
 
+/log [data]
+data: [any datatype, converted tostring()]
+Displays this data to the console window as text, much like BLT's log() function.
+/log is limited in its use in that it (like all other console commands) can only be called from the console or from a Console keybind; I recommend using Console:Log() for general use.
+
+/say [message]
+message: [any datatype, converted tostring()] 
+Sends a message to all players via PD2's chat, containing your message.
+
+/quit [confirm]:
+confirm: [boolean]
+Closes the game via Application:Close(). Displays a confirmation prompt so that you don't do it by accident. 
+If confirm is equal to true, the confirmation prompt will be skipped and you will quit immediately.
+
+/restart (optional:timer)
+timer: [number]
+Only works in offline mode or where you are the host.
+If timer is specified and above zero, initiates a countdown of [timer] seconds, after which the heist restarts. Else if timer is not specified, or is less than or equal to zero, the heist will restart immediately.
+
+/date
+Returns os.date(), which is formatted as dd/mm/yyyy hh:mm:ss.
+
+/time
+Returns os.time(), which is... a lot of seconds
+
+/exec [path]
+path: [string]
+Also known as: /dofile
+Just a shortname for dofile() in a pcall().
+
+/writetodisk [data] [pathname]
+Also known as: /savetable, /dosavetable
+data: [table]
+pathname: [string]
+Writes data to a file in encoded JSON format. Identical to _G.SaveTable() or BLT's Utils.DoSaveTable().
+
+/stop process_id
+process_id: [string]
+Removes the persist_script with id [process_id], stopping it from running.
+For more information, see Console: Persist Script Trackers.
+
+/playsound [sound_id] (optional: sync)
+sound_id: [string] 
+sync: [boolean]
+Plays [sound_id] from your player. If sync evaluates to a non-false/non-nil value, the sound is played to any other players in your game.
+
+/stopsound 
+Stops any sounds that are currently playing from your player, including ones played via /playsound.
+
+
 /select unit
 unit: [userdata-unit]
 Selects this unit. Only one unit can currently be selected at a time with this command. (Multi-select for mass-manipulation is planned in the future.)
