@@ -1,0 +1,127 @@
+Documentation on command usage and syntax. 
+For documentation on usage and syntax of Lua functions within class Console, please invent a time travel machine, go to the future, and read the documentation page there.
+
+Commands are always one word (special characters allowed), prefixed by "/".
+A hypothetically unlimited number of arguments may follow, each separated by one (1) space.
+Because of the way commands are interpreted, strings in arguments must be encapsulated in quotation marks.
+
+Format:
+/COMMANDNAME ARGUMENT1 ARGUMENT2 ARGUMENT3 [...]
+ARGUMENT1: [datatype]
+(Description of ARGUMENT1)
+[same for other arguments...]
+(Description of command)
+
+/select unit
+unit: [userdata-unit]
+Selects this unit. Only one unit can currently be selected at a time with this command. (Multi-select for mass-manipulation is planned in the future.)
+Your selected unit will, by default, have its information displayed on the Debug HUD. This information varies depending on the type of unit selected, but will include: Unit Type, Unit Health (where applicable) Unit Name, and Unit Idstring.
+For more information on the Debug HUD, please invent a second time travel machine, use it to travel back one paragraph ago, and steal the first time machine from that jerk.
+
+/deselect
+Deselects your currently selected unit. (In the future, this will take one argument [unit] and remove the unit from multi-selections, if active.)
+
+/position source
+source: [string or Vector3] Where to derive the Vector3 from. If source is a string equal to "waypoint" then Console will search for a Vector3 waypoint created with Console's waypoint keybind and use it if valid.
+If source is a string equal to "me" and the player is alive (in the world and not in custody), then Console will use the player's current position.
+If source is a string equal to "none" or "remove" then position will be reset to nil.
+If the source is a Vector3, Console will save that.
+This position value will be used by default for some unit-manipulation commands which require a location in the world as an argument, like /tp, /nearestunit or /spawn.
+
+For more information on Console keybinds and the waypoint feature, please stop stealing my time machines, I need those to win the lottery and prevent 7/11.
+
+/spawn unit path (optional: position)
+unit: [userdata-unit] unit to spawn. (See Chat Commands for implementation)
+path: [string] path to spawn unit from.
+position: position to spawn unit at. 
+If position is not specified, will use selected position.
+If selected position is not specified, will use fwd_ray.position or player location, depending on your settings. See documentation on Console Settings for more information.
+
+/nearestunit (optional: position) [mask1] [mask2] [mask3] [...]
+position: [Vector3 or string]
+See "position interpretation". If not vector3 or string, uses default position. See documentation on Console Settings for more information.
+mask[n]: [integer] 
+mask[n] arguments are filters for using the game's slotmask system. They are useful for getting only a specific type of unit (deployable equipment, cops, heisters, etc.)
+
+/info [type]
+type: [string] 
+
+/stats [type] [stat]
+type: [string or unit]
+stat: [string]
+/stats is used to display tweakdata information about the indicated or selected object [type].
+If [stat] is not specified, Console will display a preset list of tweakdata values about this object, depending on the type of object. For example, [type] "weapon" with no [stat] will print standard weapon tweakdata values (with attachment changes) including but not limited to Damage, Recoil/Kick, Magsize, Total Ammo, and Rate of Fire.
+Type can be "armor", "enemy", "weapon", or "player" some other stuff probably. More at 11.
+
+/hud_track [info] [id]
+info: [any datatype; converted tostring()]
+Uses Console's Debug HUD to display values that may change too quickly for a standard debug log (eg. BLT's log() function and accompanying cmd prompt window) to keep up with, at least without extremely noticeable performance impact.  
+id: The name of the Debug HUD element tracking this [info]. If the Debug HUD element with this id already exists, that Debug HUD element's contents will be replaced with the contents of [info]. If the element with this id does not exist, one will be created, and it will be set to display the value of [info].
+This will only update when called; to keep this value updated, see Console: Functions and Persist Script Tracker after I make it in 30 years when I'm a crotchety pile of creaky bones and dust bunnies
+
+/freezeai [enabled]
+enabled: [boolean]
+Enables or disables AI according to enabled. If enabled is not specified, /freezeai will toggle AI to whatever state they were not in before (enabled if previously disabled; disabled if previously enabled)
+
+/printmods (optional: peer_id)
+peer_id: [integer [1-4] ] The player whose mods will be printed.
+If peer_id is not specified, Console will print out a list of your own mods.
+Else, Console will print out a list of their mods (as shared by that player; be aware that players can use mods to conceal or modify the appearance of their modlist to other players.)
+
+/tp [position]
+Also known as: /teleport, /moveto
+position: [string or vector3]
+If position is a string equal to "waypoint", then local player will move to the waypoint selected.
+
+/tpbot [name] (optional: position)
+Also known as: /teleportbot
+name: [string]
+If position is a string equal to blah blah blah just see Console's documentation on position evaluation
+Name is the bot's character name. (Internal worknames can also be used.) For example, "Dallas", "Hoxton", or "Wolf"; or, "american", "spanish", or "russian". (i don't actually know them right now)
+Example: /tpbot "Dallas" Vector3(-420,69,1337)
+
+/deployable [name] (optional: position) [data]
+name: [string]
+position: [string or vector3]
+data: [table]
+Spawns a deployable of type [string] at position specified.
+If no position argument is supplied, Console will use the currently selected position, or failing that, the player's position or fwd_ray.position, depending on settings. See Console Mechanics: Position for more information.
+data, if provided, will be applied to the deployable after spawning. This can be used to change the deployable's amount, or attributes such as its upgrade_level, or whether it has traits such as Uppers Aced. 
+Example:
+/deployable "doctor_bag" {_amount = 8, upgrade_lvl = 2}
+
+
+/bind [keybind_id] (optional: command)
+keybind_id: [string]
+command: [string]
+An extremely useful command that runs a command through the console whenever the keybind_id is pressed. This command may be a standard command (eg: /bind "dcc_keybind_1" "/say 'Boop!'" will output "Boop!" whenever keybind with id "dcc_keybind_1" is pressed) or a snippet of Lua code (eg: "/bind 
+ "dcc_keybind_1" "Console:Log('I pressed keybind_1!',{color = Color.green})" will output "I pressed keybind_1" to the Console window in bright green whenever keybind with id "dcc_keybind_1" is pressed).
+Keys can be bound to multiple commands; however, they must currently be bound one at a time.
+Beware that you can cause infinite loops (and thus, effectively crashes) with this command; mod responsibly, kids.
+If command is not specified, Console will output to the console window all commands linked to this bind.
+These keybinds are separate from normal BLT or vanilla keybinds, and as such, will not interfere with them.
+Requires HoldTheKey probably idk
+
+/unbind [keybind_id] (optional: command)
+keybind_id: [string]
+command: [string]
+Unlinks the specified command from the specified keybind_id.
+If command is not specified, unbinds all commands from the specified keybind_id.
+These keybinds are separate from normal BLT or vanilla keybinds, so /unbind cannot be used to unbind BLT or normal vanilla keybinds.
+
+/unbindall 
+Unbinds all commands from all keybinds. 
+These keybinds are separate from normal BLT or vanilla keybinds. Blah blah blah Bueller? Bueller? Bueller?
+
+/custody
+Puts you in custody.
+
+/uncustody
+Gives you an ice cream sandwich. NO, WHAT DO YOU THINK? Frees you from custody.
+
+/loadlevel [level_id]
+level_id [string]
+Immediately loads the player into the selected level. Only works in singleplayer.
+
+/loadasset [path]
+Loads asset via DB:load_asset(). Returns true if operation successful, else returns false.
