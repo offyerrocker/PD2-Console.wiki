@@ -12,6 +12,30 @@ ARGUMENT1: [datatype]
 [same for other arguments...]
 (Description of command)
 
+/help [thing]
+thing: [string or number]
+Displays to console window the usage and syntax of command /[thing], if it is a valid command.
+If thing is a string and not a valid command, says so.
+If thing is a number, displays the list of commands on that page. 
+If thing is not a valid page number, says so.
+If thing is not supplied, supplies a link to this documentation page, followed by a list of commands to use (by page).
+
+//
+Yes, that's right, two forward slashes. No spaces or anything, or else the command will fail.
+Repeats the last command or Lua snippet sent to the console. (Keybind-activated commands or Lua snippets are not counted.)
+If execution of the last command failed, I'd bet that this time will probably fail too. 
+(This command does display the actual command that was sent beyond simply "//", so you can see what you're doing. At least, after you do it.)
+
+/about
+Displays information about PD2-Console mod, including general purpose and Creative Commons license.
+
+/contact
+Displays contact information for the author (me, offyerrocker!) to console.
+
+/info [type]
+type: [string] 
+If type is a unit, displays general info about the unit.
+
 /log [data]
 data: [any datatype, converted tostring()]
 Displays this data to the console window as text, much like BLT's log() function.
