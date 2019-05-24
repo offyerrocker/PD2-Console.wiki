@@ -3,7 +3,7 @@ For documentation on usage and syntax of Lua functions within class Console, ple
 
 Commands are always one word (special characters allowed), prefixed by "/".
 A hypothetically unlimited number of arguments may follow, each separated by one (1) space.
-Because of the way commands are interpreted, strings in arguments must be encapsulated in quotation marks.
+All command arguments are interpreted as strings, and converted to other data types at the disposition of the command function in question.
 
 Format:
 /COMMANDNAME ARGUMENT1 ARGUMENT2 ARGUMENT3 [...]
