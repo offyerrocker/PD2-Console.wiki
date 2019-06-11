@@ -10,18 +10,21 @@ A hypothetically unlimited number of arguments may follow, each separated by one
 All command arguments are interpreted as strings, and converted to other data types at the discretion of the command function in question.
 
 
-## Format:
+## General Command Format:
 `/COMMANDNAME ARGUMENT1 ARGUMENT2 ARGUMENT3 [...]`
 
-`ARGUMENT1`: [datatype]
-(Description of ARGUMENT1)
-[same for other arguments...]
-(Description of command)
+Please note that spaces divide arguments by default; to include arguments which contain spaces, you must use semicolons. 
+
+Example:
+
+`/COMMANDNAME ARGUMENT1; ARGUMENT 2; ARGUMENT3; ARGUMENT 4 AND STUFF; ARGUMENT4`
 
 ---
 `/help [commandname]`
 
 `commandname`: [string or number]
+
+Provides a basic description of the command to the Console window.
 
 If commandname is not supplied, then lists all valid Commands to Console window.
 Also supplies a link to this documentation page, followed by a list of commands to use (by page).
@@ -45,17 +48,19 @@ Displays information about PD2-Console mod, including general purpose and Creati
 Displays contact information for the author (me, offyerrocker!) to console.
 
 ---
-`/log [data]`
-
-`data`: [any datatype, converted tostring()]
-Displays this data to the console window as text, much like BLT's log() function.
-/log is limited in its use in that it (like all other console commands) can only be called from the console or from a Console keybind; I recommend using Console:Log() for general use.
-
----
 `/say [message]`
 
 `message`: [any datatype, converted tostring()] 
 Sends a message to all players via PD2's chat, containing your message.
+
+---
+`/whisper [peer_id] [message]`
+
+`peer_id`: [number 1-4]
+
+`message`: [string]
+
+Sends a private chat message to the peer specified. 
 
 ---
 `/quit [confirm]`
@@ -72,14 +77,53 @@ Only works in offline mode or where you are the host.
 If timer is specified and above zero, initiates a countdown of `timer` seconds, after which the heist restarts. Else if timer is not specified, or is less than or equal to zero, the heist will restart immediately.
 
 ---
-`/date`
+`/date [formatting]`
 
-Returns os.date(), which is formatted as dd/mm/yyyy hh:mm:ss.
+`formatting`: [string]
+
+Outputs the date.
+
+Can be: "weekday", "shortday", "day", "shortmonth", "month", "fullmonth", "year", or "shortyear".
+Can also be any normal formatting pattern as dictated by os.date(). 
+See https://www.lua.org/pil/22.1.html for details.
+(Please note that patterns must contain an extra % character in order to escape it. For example: "%%m" for "%m")
+
+If no arguments are supplied, then supplies `os.date("%x")` by default, which is formatted as DD/MM/YYYY hh:mm:ss.
 
 ---
-`/time`
+`/time [formatting]`
 
-Returns os.time(), which is... a lot of seconds
+`formatting`: [string]
+
+Outputs the time.
+
+Can be: "hour", "minutes", or variants thereof.
+Can also be any normal formatting pattern as dictated by os.date(). 
+See https://www.lua.org/pil/22.1.html for details.
+(Please note that patterns must contain an extra % character in order to escape it. For example: "%%M" for "%M")
+
+If no arguments are supplied, then supplies `os.date("%X")` by default, which is formatted as hh:mm:ss.
+
+---
+`/epoch [formatting]`
+Outputs the time since the Unix epoch: Jan 1, 1970.
+Can be any normal formatting pattern as dictated by os.time(). 
+See https://www.lua.org/pil/22.1.html for details.
+
+---
+`/clock [formatting]`
+Outputs the runtime of the current session, in seconds.
+Can be any normal formatting pattern as dictated by os.clock().
+See https://www.lua.org/pil/22.1.html for details.
+
+---
+`/ping [peer_id]`
+
+`peer_id`: [number, 1-4]
+
+Outputs the connection time (in milliseconds) to the selected peer.
+
+If peer_id is not specified, outputs the connection time to each player in the lobby.
 
 ---
 `/exec [path]`
@@ -152,33 +196,74 @@ Removes the persist_script with id [process_id], stopping it from running.
 For more information, see Console: Persist Script Trackers.
 
 
-# NOT IMPLEMENTED: 
-The subsequent listed commands are planned but not added or fully functional yet. 
-
 ---
-`/bind [keybind_id] [optional: command]`
-`keybind_id`: [string]
-`command`: [string]
-An extremely useful command that runs a command through the console whenever the keybind_id is pressed. This command may be a standard command (eg: `/bind "dcc_keybind_1" "/say Boop!"` will output "Boop!" whenever keybind with id "dcc_keybind_1" is pressed) or a snippet of Lua code (eg: "/bind 
- "dcc_keybind_1" "Console:Log('I pressed keybind_1!',{color = Color.green})" will output "I pressed keybind_1" to the Console window in bright green whenever keybind with id "dcc_keybind_1" is pressed).
+## `/bind` and related commands
+
+/bind and /bindid are extremely useful commands that run a command through the console whenever the key or keybind is pressed. This command may be a standard command (eg: `/bindid dcc_keybind_1; /say Boop!;` will output "Boop!" to chat whenever keybind with id "dcc_keybind_1" is pressed) or a snippet of Lua code (eg: "/bind 
+ m; Console:Log('I pressed keybind_1!',{color = Color.green});" will output "I pressed keybind_1" to the Console window in bright green whenever the key "m" is pressed).
+
 Keys can be bound to multiple commands; however, they must currently be bound one at a time.
 Beware that you can cause infinite loops (and thus, effectively crashes) with this command; mod responsibly, kids.
 If command is not specified, Console will output to the console window all commands linked to this bind.
 These keybinds are separate from normal BLT or vanilla keybinds, and as such, will not interfere with them.
 Requires HoldTheKey probably idk
 
----
-`/unbind [keybind_id] [optional: command]`
-`keybind_id`: [string]
+
+`/bind [key_name] [command] [optional: held]`
+
+`key_name`: [string]
+The name of the key to bind. Example: "y"
+
 `command`: [string]
-Unlinks the specified command from the specified keybind_id.
-If `command` is not specified, unbinds all commands from the specified keybind_id.
+The command string to interpret and execute. This can be a Lua snippet or a command. Examples: `return 3` or `/say Hello!"
+Please note that arguments which contain spaces must be separated with a semicolon.
+
+`held`: [boolean] 
+Whether or not this command should run every frame while the key is held.
+If not specified, this defaults to false, which means that the function will only occur once per keypress.
+
+---
+
+`/bindid [keybind_id] [command] [optional: held]`
+
+`keybind_id`: [string]
+The id of the BLT keybind to bind. Example: "dcc_commandprompt_toggle"
+
+`command`: [string]
+
+
+---
+
+`/unbind [bind]`
+`bind`: [string]
+Unlinks all command from the specified key or keybind_id. This can be either a BLT keybind, or a key name.
 These keybinds are separate from normal BLT or vanilla keybinds, so /unbind cannot be used to unbind BLT or normal vanilla keybinds.
 
 ---
+
 `/unbindall`
+
 Unbinds all commands from all keybinds. 
-These keybinds are separate from normal BLT or vanilla keybinds. Blah blah blah Bueller? Bueller? Bueller?
+These keybinds are separate from normal BLT or vanilla keybinds, so /unbind cannot be used to unbind BLT or normal vanilla keybinds.
+
+---
+`/tp [x] [y] [z]`
+Also known as: /teleport
+x,y,z: [numbers] The coordinates on the map to teleport to.
+
+If position is not specified, then the local player (you) will move to the waypoint selected.
+See Console: Tagging and Manipulation
+
+# NOT IMPLEMENTED: 
+The subsequent listed commands are planned but not added or fully functional yet. 
+
+---
+`/tpbot [name] [optional: position]`
+Also known as: /teleportbot
+`name`: [string]
+If position is a string equal to blah blah blah just see Console's documentation on position evaluation
+Name is the bot's character name. (Internal worknames can also be used.) For example, "Dallas", "Hoxton", or "Wolf"; or, "american", "spanish", or "russian". (i don't actually know them right now)
+Example: /tpbot "Dallas" Vector3(-420,69,1337)
 
 ---
 `/playsound [sound_id] [optional: sync]`
@@ -259,20 +344,6 @@ Not implemented
 If peer_id is not specified, Console will print out a list of your own mods.
 Else, Console will print out a list of their mods (as shared by that player; be aware that players can use mods to conceal or modify the appearance of their modlist to other players.)
 
----
-`/tp [position]`
-Also known as: /teleport, /moveto
-`position`: [string or vector3]
-If position is a string equal to "waypoint", then local player will move to the waypoint selected.
-See Console: Tagging and Manipulation
-
----
-`/tpbot [name] [optional: position]`
-Also known as: /teleportbot
-`name`: [string]
-If position is a string equal to blah blah blah just see Console's documentation on position evaluation
-Name is the bot's character name. (Internal worknames can also be used.) For example, "Dallas", "Hoxton", or "Wolf"; or, "american", "spanish", or "russian". (i don't actually know them right now)
-Example: /tpbot "Dallas" Vector3(-420,69,1337)
 
 ---
 `/deployable [name] [optional: position] [data]`
